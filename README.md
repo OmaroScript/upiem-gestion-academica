@@ -30,6 +30,14 @@ Usa el SQL aditivo revisado. Las tablas mínimas `grupo_oferta`, `horario_grupo`
 `aso_plaza_docente` conservan las validaciones de referencias de los catálogos;
 todavía no implementan la estructura operativa completa ni se cargan desde el Excel.
 
+### Despliegue en Vercel
+
+Usa el preset Next.js y configura las cinco variables de `.env.example` en Vercel,
+sin subir el archivo de entorno real. El comando `npm run build` genera el cliente
+Prisma antes de compilar Next.js; no ejecuta migraciones ni modifica la base de datos.
+Las dependencias se descargan del registro público de npm mediante `.npmrc` y
+`package-lock.json`, sin requerir acceso al registro corporativo.
+
 ### Integración C20
 
 La estructura de entrada para el ciclo actual es `GeneradorC20/SIIEE.xlsx`, hoja

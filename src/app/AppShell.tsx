@@ -26,6 +26,7 @@ const navigation = [
   {
     label: "Catálogos académicos",
     links: [
+      { label: "Profesores", href: "/catalogos/profesores", mark: "PR" },
       { label: "Ciclos", href: "/catalogos/ciclos", mark: "CI" },
       { label: "Carreras", href: "/catalogos/carreras", mark: "CA" },
       { label: "Niveles académicos", href: "/catalogos/niveles-academicos", mark: "NA" },

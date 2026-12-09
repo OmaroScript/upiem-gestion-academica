@@ -11,6 +11,10 @@ export default function CatalogosPage() {
         </div>
       </div>
       <section className="module-grid" aria-label="Catálogos">
+        <Link className="module-card" href="/catalogos/profesores">
+          <strong>Profesores y catálogo compartido</strong>
+          <span className="muted">Consulta profesores, presidencias de academia, jefaturas y materias por departamento.</span>
+        </Link>
         <Link className="module-card" href="/herramientas/simulador-horarios">
           <strong>Simulador local</strong>
           <span className="muted">Administra datos de demostración, preferencias y propuestas de horario.</span>

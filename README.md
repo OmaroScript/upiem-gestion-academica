@@ -40,6 +40,12 @@ Las dependencias se descargan del registro público de npm mediante `.npmrc` y
 
 ### Integración C20
 
+La pantalla **Profesores**, en Catálogos, permite consultar y buscar todos los
+campos de las cuatro hojas del catálogo compartido vigente por ciclo. No duplica
+los registros en otros catálogos ni modifica snapshots publicados: las
+actualizaciones se realizan cargando y publicando una nueva versión desde
+**Catálogo compartido C20**.
+
 La estructura de entrada para el ciclo actual es `GeneradorC20/SIIEE.xlsx`, hoja
 **Estructura 27-2** (primera hoja): 656 registros y 41 columnas. La administración
 de estructuras procesa la primera hoja XLSX y permite guardar esa entrega para el

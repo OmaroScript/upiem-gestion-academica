@@ -1,0 +1,291 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model CatTipoAula {
+  id_tipo_aula Int          @id @default(autoincrement())
+  nombre       String       @unique @db.VarChar(80)
+  estatus      Boolean      @default(true)
+  aulas        CatAula[]
+  materias     CatMateria[]
+
+  @@map("cat_tipo_aula")
+}
+
+model CatNivelAcademico {
+  id_nivel_academico Int          @id @default(autoincrement())
+  nombre             String       @unique @db.VarChar(50)
+  estatus            Boolean      @default(true)
+  carreras           CatCarrera[]
+
+  @@map("cat_nivel_academico")
+}
+
+model CatCarrera {
+  id_carrera         Int                @id @default(autoincrement())
+  clave              String?            @db.VarChar(20)
+  nombre             String             @db.VarChar(200)
+  id_nivel_academico Int?               @map("id_nivel_academico")
+  nivelAcademico     CatNivelAcademico? @relation(fields: [id_nivel_academico], references: [id_nivel_academico], onDelete: NoAction, onUpdate: NoAction)
+  grupos             CatGrupo[]
+  planes             CatPlan[]
+  estatus            Int
+
+  @@map("cat_carreras")
+}
+
+model CatCiclo {
+  id_ciclo        Int                        @id @default(autoincrement())
+  nombre          String                     @unique @db.VarChar(10)
+  fecha_inicio    DateTime                   @db.Date
+  fecha_fin       DateTime                   @db.Date
+  vigente         Boolean                    @default(false)
+  estatus         Boolean                    @default(true)
+  configuraciones ParamConfiguracionOferta[]
+
+  @@map("cat_ciclos")
+}
+
+model CatModalidad {
+  id_modalidad Int        @id @default(autoincrement())
+  nombre       String     @unique @db.VarChar(50)
+  estatus      Boolean    @default(true)
+  grupos       CatGrupo[]
+
+  @@map("cat_modalidad")
+}
+
+model CatTurno {
+  id_turno Int          @id
+  clave    String       @unique @db.VarChar(1)
+  nombre   String       @db.VarChar(50)
+  estatus  Boolean      @default(true)
+  grupos   CatGrupo[]
+  rangos   TurnoRango[]
+
+  @@map("cat_turno")
+}
+
+model CatGrupo {
+  id_grupo     BigInt       @id @default(autoincrement())
+  id_carrera   Int          @map("id_carrera")
+  carrera      CatCarrera   @relation(fields: [id_carrera], references: [id_carrera], onDelete: Restrict, onUpdate: NoAction)
+  id_modalidad Int          @map("id_modalidad")
+  modalidad    CatModalidad @relation(fields: [id_modalidad], references: [id_modalidad], onDelete: Restrict, onUpdate: NoAction)
+  id_turno     Int          @map("id_turno")
+  turno        CatTurno     @relation(fields: [id_turno], references: [id_turno], onDelete: Restrict, onUpdate: NoAction)
+  grupo        String       @unique @db.VarChar(30)
+  semestre     Int
+  estatus      Boolean      @default(true)
+
+  @@map("cat_grupos")
+}
+
+model CatEspecialidadAsignatura {
+  id_especialidad_asignatura Int          @id @default(autoincrement())
+  especialidad               String       @db.VarChar(1)
+  nombre                     String       @unique @db.VarChar(50)
+  estatus                    Boolean      @default(true)
+  materias                   CatMateria[]
+
+  @@map("cat_especialidad_asignatura")
+}
+
+model CatAcademia {
+  id_academia Int          @id @default(autoincrement())
+  nombre      String       @unique @db.VarChar(100)
+  estatus     Boolean      @default(true)
+  materias    CatMateria[]
+
+  @@map("cat_academias_licenciatura")
+}
+
+model CatMateria {
+  id_materia                 Int                       @id @default(autoincrement())
+  id_especialidad_asignatura Int
+  especialidad               CatEspecialidadAsignatura @relation(fields: [id_especialidad_asignatura], references: [id_especialidad_asignatura], onDelete: Restrict, onUpdate: NoAction)
+  id_tipo_aula               Int
+  tipoAula                   CatTipoAula               @relation(fields: [id_tipo_aula], references: [id_tipo_aula], onDelete: Restrict, onUpdate: NoAction)
+  id_academia                Int
+  academia                   CatAcademia               @relation(fields: [id_academia], references: [id_academia], onDelete: Restrict, onUpdate: NoAction)
+  clave_estructura           String                    @unique @db.VarChar(30)
+  clave_materia              String                    @db.VarChar(5)
+  titular_materia            Boolean                   @default(true)
+  nombre                     String                    @db.VarChar(250)
+  creditos                   Decimal?                  @db.Decimal(5, 2)
+  horas_teoria               Decimal?                  @db.Decimal(5, 2)
+  horas_practica             Decimal?                  @db.Decimal(5, 2)
+  estatus                    Boolean                   @default(true)
+
+  @@map("cat_materias_licenciatura")
+}
+
+model CatPlan {
+  id_plan       Int        @id @default(autoincrement())
+  id_carrera    Int        @map("id_carrera")
+  carrera       CatCarrera @relation(fields: [id_carrera], references: [id_carrera], onDelete: Restrict, onUpdate: NoAction)
+  clave         String?    @db.VarChar(30)
+  nombre        String     @db.VarChar(200)
+  version       String?    @db.VarChar(50)
+  vigente_desde DateTime?  @db.Date
+  vigente_hasta DateTime?  @db.Date
+  estatus       Boolean    @default(true)
+
+  @@unique([id_carrera, nombre], map: "uk_cat_planes_carrera_nombre")
+  @@map("cat_planes")
+}
+
+model TurnoRango {
+  id_turno_rango BigInt   @id @default(autoincrement())
+  id_turno       Int      @map("id_turno")
+  turno          CatTurno @relation(fields: [id_turno], references: [id_turno], onDelete: NoAction, onUpdate: NoAction)
+  dia_semana     Int      @db.SmallInt
+  hora_inicio    DateTime @db.Time(0)
+  hora_fin       DateTime @db.Time(0)
+  estatus        Boolean  @default(true)
+
+  @@map("turno_rango")
+}
+
+model CatRolDocente {
+  id_rol_docente Int     @id @default(autoincrement())
+  nombre         String  @unique @db.VarChar(30)
+  estatus        Boolean @default(true)
+
+  @@map("cat_rol_docente")
+}
+
+model CatTipoDocente {
+  id_tipo_docente Int     @id @default(autoincrement())
+  nombre          String  @unique @db.VarChar(30)
+  estatus         Boolean @default(true)
+
+  @@map("cat_tipo_docente")
+}
+
+model CatNivelMaxEstudios {
+  id_nivel_estudios Int     @id @default(autoincrement())
+  clave             String  @unique @db.VarChar(1)
+  nombre            String  @db.VarChar(45)
+  estatus           Boolean @default(true)
+
+  @@map("cat_nivel_max_estudios")
+}
+
+model CatPlazaDocente {
+  id_plaza_docente          Int               @id @default(autoincrement())
+  cve_cateogria             String            @db.VarChar(6)
+  nombre                    String            @db.VarChar(150)
+  hrs_base                  Decimal           @db.Decimal(5, 2)
+  hrs_min_frente_grupo_base Decimal           @db.Decimal(5, 2)
+  hrs_max_frente_grupo_base Decimal           @db.Decimal(5, 2)
+  hrs_min_descarga          Decimal           @db.Decimal(5, 2)
+  hrs_max_descarga          Decimal           @db.Decimal(5, 2)
+  asociaciones              AsoPlazaDocente[]
+
+  @@map("cat_plazas_docentes")
+}
+
+model CatZonaPagadora {
+  id_zp        Int               @id
+  ur           String?           @db.VarChar(7)
+  descripcion  String            @db.VarChar(150)
+  subunidad    String            @db.VarChar(2)
+  programa     String            @db.VarChar(2)
+  estatus      Boolean           @default(true)
+  asociaciones AsoPlazaDocente[]
+
+  @@map("cat_zona_pagadora")
+}
+
+model ParamConfiguracionOferta {
+  id_param_configuracion BigInt                            @id @default(autoincrement())
+  id_ciclo               Int
+  ciclo                  CatCiclo                          @relation(fields: [id_ciclo], references: [id_ciclo], onDelete: Restrict, onUpdate: NoAction)
+  nombre                 String                            @db.VarChar(150)
+  descripcion            String?                           @db.Text
+  vigente                Boolean                           @default(true)
+  activo                 Boolean                           @default(true)
+  fecha_creacion         DateTime                          @default(now())
+  fecha_actualizacion    DateTime                          @updatedAt
+  detalles               ParamConfiguracionOfertaDetalle[]
+
+  @@unique([id_ciclo, nombre])
+  @@map("param_configuracion_oferta")
+}
+
+model ParamConfiguracionOfertaDetalle {
+  id_param_detalle       BigInt                   @id @default(autoincrement())
+  id_param_configuracion BigInt
+  configuracion          ParamConfiguracionOferta @relation(fields: [id_param_configuracion], references: [id_param_configuracion], onDelete: Cascade, onUpdate: NoAction)
+  clave_regla            String                   @db.VarChar(80)
+  nombre_regla           String                   @db.VarChar(150)
+  descripcion_regla      String?                  @db.VarChar(255)
+  ayuda_usuario          String?                  @db.Text
+  categoria              String                   @db.VarChar(50)
+  tipo_valor             String                   @db.VarChar(20)
+  valor_texto            String?                  @db.VarChar(255)
+  valor_numero           Decimal?                 @db.Decimal(10, 2)
+  valor_booleano         Boolean?
+  valor_json             Json?
+  activo                 Boolean
+  obligatorio            Boolean
+  editable               Boolean
+  visible_drag           Boolean
+  orden_visual           Int                      @default(1)
+  bloque                 String?                  @db.VarChar(50)
+  color_etiqueta         String?                  @db.VarChar(20)
+  observaciones          String?                  @db.Text
+  fecha_creacion         DateTime                 @default(now())
+  fecha_actualizacion    DateTime                 @updatedAt
+
+  @@unique([id_param_configuracion, clave_regla])
+  @@map("param_configuracion_oferta_detalle")
+}
+
+model CatAula {
+  id_aula      Int            @id @default(autoincrement())
+  id_tipo_aula Int?           @map("id_tipo_aula")
+  tipoAula     CatTipoAula?   @relation(fields: [id_tipo_aula], references: [id_tipo_aula], onDelete: NoAction, onUpdate: NoAction)
+  clave        String         @unique @db.VarChar(30)
+  nombre       String?        @db.VarChar(120)
+  capacidad    Int?
+  edificio     String?        @db.VarChar(120)
+  piso         String?        @db.VarChar(30)
+  estatus      Int            @default(1)
+  ofertas      GrupoOferta[]
+  horarios     HorarioGrupo[]
+
+  @@map("cat_aulas")
+}
+
+// Association tables preserve catalog reference guards until scheduling is normalized.
+model GrupoOferta {
+  id_grupo_oferta BigInt   @id @default(autoincrement())
+  id_aula         Int?
+  aula            CatAula? @relation(fields: [id_aula], references: [id_aula], onDelete: Restrict)
+
+  @@map("grupo_oferta")
+}
+
+model HorarioGrupo {
+  id_horario_grupo BigInt   @id @default(autoincrement())
+  id_aula          Int?
+  aula             CatAula? @relation(fields: [id_aula], references: [id_aula], onDelete: Restrict)
+
+  @@map("horario_grupo")
+}
+
+model AsoPlazaDocente {
+  id_aso_plaza_docente BigInt           @id @default(autoincrement())
+  id_plaza_docente     Int
+  plaza                CatPlazaDocente  @relation(fields: [id_plaza_docente], references: [id_plaza_docente], onDelete: Restrict)
+  id_zp                Int?
+  zona                 CatZonaPagadora? @relation(fields: [id_zp], references: [id_zp], onDelete: Restrict)
+
+  @@map("aso_plaza_docente")
+}
